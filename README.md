@@ -46,8 +46,8 @@ Native parts re-targeted for Discord 356: phone emojis (the `emoji://` image loa
 interceptor) and background videos (MediaView's lifecycle listener) are all found by strings or
 API use, not names. Quests are marked Risky and ask before turning on.
 
-Not available yet: the picture-in-picture video window and media notification of Keep media playing
-(Discord 356 moved its player internals). Removed: bulk delete, message highlights, send audio as
+Keep media playing pops playing videos out into picture-in-picture by scaling Discord's own screen;
+it has no play/skip buttons or media notification (Discord 356 moved its player internals). Removed: bulk delete, message highlights, send audio as
 voice, edit without "(edited)", delete without a trace, local edits, pastel names, platform spoof,
 badge farming.
 
