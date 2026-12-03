@@ -104,7 +104,16 @@ BRIDGE = r'''
         const value = exports && exports[key];
         if (value != null || key === "default") return value;
         if (key in vMoved) return vMoved[key];
-        const owner = AC_.find(m => Object.prototype.hasOwnProperty.call(m, key) && m[key] != null);
+        // Only a real export: listed in the module's own keys (proxies such as Discord's translation table
+        // answer every name), and not a translation message ({locale, ast}).
+        const owner = AC_.find(m => {
+            if (!Object.prototype.hasOwnProperty.call(m, key)) return false;
+            let keys;
+            try { keys = Object.keys(m); } catch (_) { return false; }
+            if (keys.length > 5000 || keys.indexOf(key) < 0) return false;
+            const v = m[key];
+            return v != null && !(typeof v === "object" && "ast" in v && "locale" in v);
+        });
         if (owner === undefined) return value;   // not loaded yet: ask again later
         return (vMoved[key] = owner[key]);
     }
@@ -117,11 +126,13 @@ BRIDGE = r'''
         if (!e) return null;
         if (e[1]) { const hit = AC_.findByPath(e[1]); if (hit !== undefined) return hit; }
         if (VCUSTOM[vid]) { const hit = AC_.find(m => { try { return VCUSTOM[vid](m); } catch (_) { return false; } }); if (hit !== undefined) return hit; }
-        if (e[0] == null || !AC_.packagedBundle || typeof global.__r !== "function") {
+        // global["__r"]: written so the global.__r( rewrite below can't turn it into a call to itself.
+        const metroRequire = global["__r"];
+        if (e[0] == null || !AC_.packagedBundle || typeof metroRequire !== "function") {
             if (e[2] && e[2].length) return AC_.find(m => e[2].every(p => p in m)) || null;
             return null;
         }
-        const exports = global.__r(e[0]);
+        const exports = metroRequire(e[0]);
         const path = AC_.pathOfId(e[0]);
         if (e[1] && path && path !== e[1]) return null;
         return exports;
