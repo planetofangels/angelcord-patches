@@ -327,9 +327,21 @@ AC.onSettings(() => features.forEach(syncFeature));
 AC.start = () => {
     features.forEach(syncFeature);
     // react-native's own index exports DeviceEventEmitter; native events arrive there.
+    // React Native's index can be seen before its DeviceEventEmitter is set up: retry until it is.
     AC.waitForProps(["DeviceEventEmitter", "NativeModules"], rn => {
-        try { rn.DeviceEventEmitter.addListener("angelcord", onNativeEvent); } catch (e) { AC.log.error("events: " + e); }
-        send("ready");
+        let tries = 0;
+        const attach = () => {
+            let emitter = null;
+            try { emitter = rn.DeviceEventEmitter; } catch (_) {}
+            if (emitter && typeof emitter.addListener === "function") {
+                try { emitter.addListener("angelcord", onNativeEvent); } catch (e) { AC.log.error("events: " + e); }
+                send("ready");
+                return;
+            }
+            if (++tries < 120) setTimeout(attach, 250);
+            else { AC.log.error("events: DeviceEventEmitter never appeared"); send("ready"); }
+        };
+        attach();
     });
     if ((NATIVE.failed || []).length) AC.log.warn("native patches failed: " + NATIVE.failed.join(", "));
     AC.log.info("AngelCord running, " + features.length + " features");

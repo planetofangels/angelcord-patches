@@ -65,6 +65,7 @@ event("settings", {fakeVoice: false});
 m.didCommit({channelId: "v", selfMute: false, selfDeaf: false});
 check("fake voice off passes state through", committed.at(-1).selfMute === false, committed.at(-1));
 check("native bridge got ready", sent.includes("angelcord:ready"), sent.slice(0, 3));
+check("event channel attached", typeof listeners.angelcord === "function", Object.keys(listeners));
 
 realLog(failed ? failed + " failed" : "all passed");
 process.exit(failed ? 1 : 0);
