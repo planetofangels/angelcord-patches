@@ -44,7 +44,7 @@ public final class SettingsActivity extends Activity {
         } catch (Throwable t) {
             settings = new JSONObject();
         }
-        setTitle("AngelCord");
+        setTitle("Privacy, calls and media");
         ScrollView scroll = new ScrollView(this);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -57,6 +57,8 @@ public final class SettingsActivity extends Activity {
 
     private void build() {
         list.removeAllViews();
+
+        text("All other AngelCord features are in Discord: Settings → AngelCord → Features.", 13, false);
 
         header("Privacy");
         boolean telemetryOff = settings.optBoolean("disableTelemetry", true);

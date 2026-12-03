@@ -27,6 +27,17 @@ public final class FileBridge {
             if (request.startsWith("venus-emoji-v1:")) return SystemEmoji.dispatch(request, promise);
             if (request.startsWith("venus-monet-v1:")) return SystemColors.dispatch(request, promise);
             if (request.startsWith("venus-compress-v1:")) return Compressor.dispatch(request, promise);
+            if (request.equals("venus-angelcord-v1:settings")) {
+                // The "Privacy, calls and media" row on the AngelCord page.
+                android.content.Context c = AngelCord.context();
+                if (c != null) {
+                    c.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW)
+                            .setClassName(c, "app.angelcord.SettingsActivity")
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+                }
+                promise.resolve(Boolean.TRUE);
+                return true;
+            }
             // Parts that aren't ported answer at once, so the settings page never waits forever.
             promise.reject("ANGELCORD_UNAVAILABLE", "Not available in AngelCord yet");
             return true;

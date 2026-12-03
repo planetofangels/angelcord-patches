@@ -10,8 +10,10 @@ Morphe patches for Discord on Android (tested target: 356.11 - Stable). Rewrite 
   bundle (`Loader.kt` hooks every `JSBundleLoader.loadScript`). The Hermes bundle is not modified, so
   over-the-air Discord updates keep working. Features find Discord's modules by their props when
   Metro initializes them (`core/00-core.js`), not by module ID.
-- **Settings** are a native Android screen (`SettingsActivity`), opened by long-pressing the Discord
-  icon → "AngelCord settings". Changes reach the running JS through a DeviceEventEmitter event.
+- **Settings** are in one place: Discord → Settings → AngelCord. Features has the ported features;
+  "Privacy, calls and media" opens AngelCord's native screen (`SettingsActivity`) for telemetry,
+  timezone/region, fake deafen/mute, Bluetooth, background media and file names. The same screen is
+  also a launcher shortcut (long-press the Discord icon), which works in safe mode.
 - **JS ↔ native**: JS sends `angelcord:...` messages through `TTIManagerModule.logToDevice`; native
   answers with `angelcord` device events (`Bridge.java`).
 

@@ -244,6 +244,18 @@ def main():
     sub("            const exports = global.__r(id), value = exports && exports[key];",
         "            const exports = global.__r(id), value = venusExportOf(exports, key);")
 
+    # One place for settings: a "Privacy, calls and media" row in the AngelCord section of Discord's
+    # settings opens AngelCord's native screen (telemetry, timezone/region, fake deafen/mute, Bluetooth,
+    # background media, random file names) through the FileModule channel.
+    sub("        status.menu = true;\n        return next;",
+        "        next.VENUS_NATIVE = { type: \"pressable\", parent: undefined, withArrow: true, IconComponent: venusIcon(8495, \"LockIcon\", icon),\n" +
+        "            useTitle: () => { useLanguage(); return tr(\"Privacy, calls and media\"); },\n" +
+        "            useDescription: () => tr(\"Telemetry, timezone and region, fake deafen and mute, Bluetooth, background media, file names.\"),\n" +
+        "            onPress: () => { try { if (files) files.fileExists(\"venus-angelcord-v1:settings\"); } catch (_) {} } };\n" +
+        "        status.menu = true;\n        return next;")
+    sub("section(\"Venus\", [\"VENUS_PLUGINS\", \"VENUS_LANGUAGE\", \"VENUS_BACKUP\", \"VENUS_GENERAL\"])",
+        "section(\"Venus\", [\"VENUS_PLUGINS\", \"VENUS_NATIVE\", \"VENUS_LANGUAGE\", \"VENUS_BACKUP\", \"VENUS_GENERAL\"])")
+
     # Direct requires by Venus ID.
     src = src.replace("global.__r(", "venusRequire(")
     src = src.replace('typeof global.__r !== "function"', "false")
