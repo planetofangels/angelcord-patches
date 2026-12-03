@@ -53,7 +53,7 @@ Open **AngelCord → Features** to configure these features, ported from Venus P
 | --- | --- |
 | Send Nitro stickers and emojis as links | Sends Nitro emojis and stickers as links that show as the image. |
 | Bring back Tenor GIFs | Tenor GIFs show in Discord's GIF picker again. |
-| Fix link previews | Links to X, Instagram, TikTok, Tumblr and more show the post. |
+| Fix link previews | Rewrites supported links to preview services. Defaults to KKTikTok and KKInstagram. TikTok short links stay as pasted. Instagram cleanup removes `igsh` and `igshid` when enabled. |
 | Send long messages | Type past the limit. Long messages are sent in parts. |
 | Hide typing indicator | Others won't see when you're typing. |
 | Show file sizes when attaching | Photos and videos in the picker show their size. |

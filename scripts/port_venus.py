@@ -199,6 +199,20 @@ def main():
 
     sub("const features = /*__FEATURES__*/;", "const features = " + json.dumps(FEATURES, separators=(",", ":")) + ";")
 
+    # Prefer the KK preview services. Preserve existing explicit service choices.
+    instagram = '["kkinstagram", "KKInstagram", {"instagram.com":"kkinstagram.com"}]'
+    sub(instagram + ', ["vxinstagram"', '["vxinstagram"')
+    sub('[["oginstagram", "OGInstagram"', '[' + instagram + ', ["oginstagram", "OGInstagram"')
+
+    # Leave TikTok short links alone. KK's regular video URLs work on the bare host.
+    sub('["tiktok.com", "vm.tiktok.com", "vt.tiktok.com"]', '["tiktok.com"]')
+    sub(r'{"tiktok.com":/^\/(?:@[\w.-]+\/(?:video|photo)\/\d+|t\/\w+)/, "vm.tiktok.com":/^\/\w+/, "vt.tiktok.com":/^\/\w+/}',
+        r'/^\/@[\w.-]+\/(?:video|photo)\/\d+/')
+    sub('[["fxtiktok", "fxTikTok", {"tiktok.com":"tnktok.com", "vm.tiktok.com":"vm.tnktok.com", "vt.tiktok.com":"vt.tnktok.com"}',
+        '[["kktiktok", "KKTikTok", {"tiktok.com":"kktiktok.com"}], ["fxtiktok", "fxTikTok", {"tiktok.com":"tnktok.com"}')
+    sub('{"tiktok.com":"tiktxk.com", "vm.tiktok.com":"vm.tiktxk.com", "vt.tiktok.com":"vt.tiktxk.com"}',
+        '{"tiktok.com":"tiktxk.com"}')
+
     sub("    function instrumentCompressUpload(CloudUpload) {",
         (ROOT / "scripts/photo_privacy.js").read_text(encoding="utf-8") +
         "    function instrumentCompressUpload(CloudUpload) {")

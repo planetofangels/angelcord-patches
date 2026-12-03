@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.12.1 (2026-12-03)
+
+### Bug Fixes
+
+- **Discord - Fix link previews:** Default to KKTikTok and KKInstagram. Leave TikTok short links untouched and continue removing Instagram’s `igsh` and `igshid` when tracking cleanup is enabled.
+
 ## 1.12.0 (2026-12-03)
 
 ### Features
