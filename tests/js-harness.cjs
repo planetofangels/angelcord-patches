@@ -67,5 +67,69 @@ check("fake voice off passes state through", committed.at(-1).selfMute === false
 check("native bridge got ready", sent.includes("angelcord:ready"), sent.slice(0, 3));
 check("event channel attached", typeof listeners.angelcord === "function", Object.keys(listeners));
 
-realLog(failed ? failed + " failed" : "all passed");
-process.exit(failed ? 1 : 0);
+async function checkPhotoPrivacy() {
+    const requests = [];
+    let response = () => ({changed: true, uri: "file:///cache/private.jpg", size: 900});
+    define(16, "../discord_common/js/packages/rtn-codegen/js/NativeFileModule.tsx", () => ({default: {
+        getSize() {}, readFile() {}, writeFile() {},
+        async removeFile(request) {
+            const command = JSON.parse(request.slice("venus-compress-v1:".length));
+            requests.push(command);
+            return command.action === "stripPhotoLocation" ? JSON.stringify(await response()) : "";
+        }
+    }}));
+    class CloudUpload {
+        constructor(type, name) {
+            this.item = {file: {uri: "content://photos/original", type, name}};
+            this._originalMd5 = "original hash";
+        }
+        reactNativeCompressAndExtractData() { return this.item.file.uri; }
+        upload() { return this.item.file.uri; }
+        handleError(error) { this.error = error; }
+        handleComplete() {}
+        cancel() { this.cancelled = true; }
+        isCancelled() { return this.cancelled; }
+    }
+    define(17, "lib/uploader/CloudUpload.tsx", () => ({CloudUpload}));
+    req(16); req(17);
+
+    const photo = new CloudUpload("image/jpeg", "photo.jpg");
+    const original = photo.item.file;
+    check("JPEG cleanup defaults on before Discord uploads", await photo.upload() === "file:///cache/private.jpg");
+    check("JPEG cleanup keeps the name, leaves the original alone and invalidates the old hash",
+        photo.item.file.name === "photo.jpg" && original.uri === "content://photos/original" &&
+        photo.item.file.size === 900 && photo._originalMd5 === null);
+    check("upload retry reuses cleaned bytes", await photo.upload() === "file:///cache/private.jpg" && requests.length === 1);
+    photo.handleComplete();
+
+    const queued = new CloudUpload("image/jpeg", "queued.jpg");
+    check("queued attachments are cleaned before Discord prepares them",
+        await queued.reactNativeCompressAndExtractData() === "file:///cache/private.jpg" &&
+        await queued.upload() === "file:///cache/private.jpg" &&
+        requests.filter(request => request.action === "stripPhotoLocation").length === 2);
+    queued.handleComplete();
+
+    event("settings", {stripPhotoLocation: false});
+    check("explicit opt-out uploads the original", await new CloudUpload("image/jpeg", "photo.jpg").upload() === original.uri);
+    event("settings", {});
+    check("other attachment types pass through", await new CloudUpload("image/png", "photo.png").upload() === original.uri);
+    let finish;
+    response = () => new Promise(resolve => { finish = resolve; });
+    const cancelled = new CloudUpload("image/jpeg", "photo.jpg");
+    const pending = cancelled.upload();
+    await Promise.resolve();
+    cancelled.cancel();
+    finish({changed: true, uri: "file:///cache/cancelled.jpg", size: 900});
+    check("cancel during cleanup stops the upload", await pending === undefined && !cancelled.error);
+
+    response = () => { throw new Error("Cannot read photo"); };
+    const unreadable = new CloudUpload("application/octet-stream", "photo.jpeg");
+    check("cleanup failure blocks the original upload", await unreadable.upload() === undefined &&
+        unreadable.error?.message === "Cannot read photo");
+    check("completed upload releases the private copy", requests.some(request => request.action === "release" &&
+        request.id === requests[0].id), requests);
+}
+checkPhotoPrivacy().catch(error => check("photo cleanup harness", false, String(error))).then(() => {
+    realLog(failed ? failed + " failed" : "all passed");
+    process.exitCode = failed ? 1 : 0;
+});

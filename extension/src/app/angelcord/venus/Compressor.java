@@ -20,7 +20,11 @@ import com.facebook.react.bridge.Promise;
 
 import org.json.JSONObject;
 
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -80,30 +84,28 @@ final class Compressor {
                 File[] found = new File(context.getCacheDir(), DIR).listFiles();
                 if (found != null) for (File f : found) if (f.getName().startsWith(id + ".")) f.delete();
                 promise.resolve("released");
-            } else if (action.equals("prepare")) {
+            } else if (action.equals("prepare") || action.equals("stripPhotoLocation")) {
                 Uri uri = Uri.parse(command.getString("uri"));
                 if (!"content".equals(uri.getScheme()) && !"file".equals(uri.getScheme()))
                     throw new IllegalArgumentException("Only local files are accepted");
-                String kind = command.getString("kind");
-                if (!kind.equals("image") && !kind.equals("audio")) throw new IllegalArgumentException("Unknown media kind");
-                long limit = command.getLong("limit"), budget = command.getLong("budget");
-                if (limit <= 0 || budget < 1 || budget > limit) throw new IllegalArgumentException("Invalid size limits");
                 AtomicBoolean cancelled = new AtomicBoolean(false);
                 if (jobs.putIfAbsent(id, cancelled) != null) throw new IllegalStateException("Compression job already exists");
                 try {
                     worker.execute(() -> {
+                        JSONObject result;
                         try {
                             Context app = context.getApplicationContext();
-                            JSONObject result = kind.equals("image")
-                                    ? compressImage(app, uri, limit, budget, id, cancelled)
-                                    : new AudioJob(app, uri, limit, budget, id, cancelled).run();
-                            promise.resolve(result.toString());
+                            result = action.equals("stripPhotoLocation")
+                                    ? stripPhotoLocation(app, uri, id, cancelled)
+                                    : prepare(app, uri, command, id, cancelled);
                         } catch (Throwable e) {
                             // OutOfMemoryError too: left unanswered, the upload would wait forever.
-                            promise.reject("VENUS_COMPRESS", e.getMessage() != null ? e.getMessage() : "Compression failed");
+                            promise.reject("VENUS_COMPRESS", e.getMessage() != null ? e.getMessage() : "Could not prepare file");
+                            return;
                         } finally {
                             jobs.remove(id, cancelled);
                         }
+                        promise.resolve(result.toString());
                     });
                 } catch (RejectedExecutionException e) {
                     jobs.remove(id, cancelled);
@@ -120,6 +122,40 @@ final class Compressor {
 
     private static void check(boolean ok, String message) {
         if (!ok) throw new IllegalStateException(message);
+    }
+
+    private static JSONObject prepare(Context context, Uri uri, JSONObject command, String id, AtomicBoolean cancelled)
+            throws Exception {
+        String kind = command.getString("kind");
+        long limit = command.getLong("limit"), budget = command.getLong("budget");
+        if (limit <= 0 || budget < 1 || budget > limit) throw new IllegalArgumentException("Invalid size limits");
+        if (kind.equals("image")) return compressImage(context, uri, limit, budget, id, cancelled);
+        if (kind.equals("audio")) return new AudioJob(context, uri, limit, budget, id, cancelled).run();
+        throw new IllegalArgumentException("Unknown media kind");
+    }
+
+    private static JSONObject stripPhotoLocation(Context context, Uri uri, String id, AtomicBoolean cancelled)
+            throws Exception {
+        try (DataInputStream in = new DataInputStream(new BufferedInputStream(open(context, uri), 65536))) {
+            in.mark(2);
+            if (in.read() != 0xff || in.read() != 0xd8) return unchanged(-1);
+            in.reset();
+            int orientation = orientation(context, uri);
+            File target = new File(outputDirectory(context), id + ".private.jpg");
+            boolean ready = false;
+            try {
+                try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(target), 65536))) {
+                    JpegPrivacy.strip(in, out, orientation, cancelled);
+                }
+                check(!cancelled.get(), "Upload cancelled");
+                JSONObject result = new JSONObject().put("changed", true).put("uri", Uri.fromFile(target).toString())
+                        .put("size", target.length());
+                ready = true;
+                return result;
+            } finally {
+                if (!ready) target.delete();
+            }
+        }
     }
 
     private static JSONObject unchanged(long size) throws Exception {

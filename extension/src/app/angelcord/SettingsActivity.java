@@ -91,7 +91,7 @@ public final class SettingsActivity extends Activity {
                 category = f.category;
                 header(category);
             }
-            boolean on = settings.optBoolean(f.id, false);
+            boolean on = settings.optBoolean(f.id, f.enabledByDefault);
             switchRow(f.title, f.summary, on, value -> {
                 put(f.id, value);
                 build();

@@ -199,6 +199,23 @@ def main():
 
     sub("const features = /*__FEATURES__*/;", "const features = " + json.dumps(FEATURES, separators=(",", ":")) + ";")
 
+    sub("    function instrumentCompressUpload(CloudUpload) {",
+        (ROOT / "scripts/photo_privacy.js").read_text(encoding="utf-8") +
+        "    function instrumentCompressUpload(CloudUpload) {")
+    sub("        prototype.reactNativeCompressAndExtractData = function () { return compressUpload(orig, this, arguments); };",
+        """        instrumentPrivatePhotoUpload(prototype);
+        prototype.reactNativeCompressAndExtractData = function () {
+            const preparing = preparePrivatePhoto(this);
+            return preparing ? preparing.then(() => compressUpload(orig, this, arguments)) :
+                compressUpload(orig, this, arguments);
+        };""")
+    sub("            prototype[key] = function () { releaseCompress(this, cancelInflight); return method.apply(this, arguments); };",
+        """            prototype[key] = function () {
+                releaseCompress(this, cancelInflight);
+                if (key !== "handleError") releasePrivatePhoto(this, cancelInflight);
+                return method.apply(this, arguments);
+            };""")
+
     # Replace Venus's own define hook (decorateDefine ... holdDefine) with the path bridge.
     start = src.index("    function decorateDefine(define) {")
     end_marker = "    else holdDefine(existing);\n"
