@@ -189,6 +189,10 @@ BRIDGE = r'''
 def main():
     src = SRC.read_text(encoding="utf-8")
     vmap = json.loads(MAP.read_text(encoding="utf-8"))
+    version = re.search(r"^version\s*=\s*(\S+)$",
+                        (ROOT / "gradle.properties").read_text(encoding="utf-8"), re.MULTILINE)
+    if not version:
+        sys.exit("port_venus: version is missing from gradle.properties")
 
     def sub(old, new, count=1):
         nonlocal src
@@ -198,6 +202,17 @@ def main():
         src = src.replace(old, new)
 
     sub("const features = /*__FEATURES__*/;", "const features = " + json.dumps(FEATURES, separators=(",", ":")) + ";")
+    sub('const REPO = "https://github.com/VenusIsJaded/Venus-Patches";',
+        'const REPO = "https://github.com/planetofangels/angelcord-patches";')
+    sub('const revision = "1.21.1";', "const revision = " + json.dumps(version[1]) + ";")
+
+    # Debug recording is opt-in. Honor existing settings and backups without Venus's forced opt-in.
+    sub("debugLog: true, crashScreen: true,", "debugLog: false, crashScreen: true,", count=2)
+    sub("        extra.debugLogDefaultOn = true;\n", "")
+    sub("""        // Debug logging became on by default: a settings file from before turns it on once. Turning it off saves
+        // debugLogDefaultOn with the file, so it stays off after that.
+        if (raw && typeof raw === "object" && raw.debugLogDefaultOn !== true) raw.debugLog = true;
+""", "")
 
     # Prefer the KK preview services. Preserve existing explicit service choices.
     instagram = '["kkinstagram", "KKInstagram", {"instagram.com":"kkinstagram.com"}]'

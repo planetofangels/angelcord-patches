@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.12.2 (2026-12-03)
+
+### Bug Fixes
+
+- **Discord - About:** Show the AngelCord version and link to AngelCord’s changelog, issues, and source code.
+- **Discord - Debug logging:** Leave debug recording off by default and respect saved settings.
+
 ## 1.12.1 (2026-12-03)
 
 ### Bug Fixes

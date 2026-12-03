@@ -132,6 +132,6 @@ Open **AngelCord → Features** to configure these features, ported from Venus P
 | Feature search | Finds feature switches by name or description. |
 | Language | Changes the language used by AngelCord’s ported settings. Follows Discord’s language by default. |
 | Backup and restore | Saves and restores ported feature settings using a file or the clipboard. |
-| About | Shows the version, feature counts, and status. |
-| Debug logging | Records diagnostic activity. Use About to copy, export, or clear the logs. |
+| About | Shows the AngelCord version, feature counts, and status. Links to AngelCord’s changelog, issues, and source code. |
+| Debug logging | Off by default. Enable in About to record diagnostic activity, then copy, export, or clear the logs there. |
 | Safe mode | Disables the AngelCord script after three failed starts. Long-press the Discord launcher icon and open AngelCord settings to retry. |
