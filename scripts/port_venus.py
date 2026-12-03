@@ -99,26 +99,22 @@ BRIDGE = r'''
         }
         return null;
     }
+    // Exports Discord moved to another module in 356 (found by scripts/check_exports.py). Only these
+    // are searched: a general search hits Discord's translation table, which answers every name.
+    const VMOVED_KEYS = {AuthStates: true, Permissions: true};
     const vMoved = {};
     function venusExportOf(exports, key) {
         const value = exports && exports[key];
-        if (value != null || key === "default") return value;
+        if (value != null || !VMOVED_KEYS[key]) return value;
         if (key in vMoved) return vMoved[key];
-        // Only a real export: listed in the module's own keys (proxies such as Discord's translation table
-        // answer every name), and not a translation message ({locale, ast}).
         const owner = AC_.find(m => {
-            if (!Object.prototype.hasOwnProperty.call(m, key)) return false;
             let keys;
             try { keys = Object.keys(m); } catch (_) { return false; }
-            if (keys.length > 5000 || keys.indexOf(key) < 0) return false;
-            const v = m[key];
-            return v != null && !(typeof v === "object" && "ast" in v && "locale" in v);
+            return keys.length < 2000 && keys.indexOf(key) >= 0 && m[key] != null && typeof m[key] === "object";
         });
         if (owner === undefined) return value;   // not loaded yet: ask again later
         return (vMoved[key] = owner[key]);
     }
-    AC_._venusSeen = () => ({count: Object.keys(vSeen).length, env: environmentReady, deferred: deferred.size,
-        has120: !!vSeen[120], has584: !!vSeen[584], has15602: !!vSeen[15602], has11084: !!vSeen[11084]});
     // Venus's require: the module a Venus ID meant, or null when it can't be identified safely.
     function venusRequire(vid) {
         if (vSeen[vid]) return vSeen[vid].exports;
