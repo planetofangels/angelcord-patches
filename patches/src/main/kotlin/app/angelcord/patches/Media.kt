@@ -23,8 +23,8 @@ private val handsFreeCalls = mapOf(
 @Suppress("unused")
 val mediaPatch = bytecodePatch(
     name = "Media and calls",
-    description = "Adds two switches to AngelCord settings: keep Bluetooth headphones in music quality during " +
-        "calls, and keep voice messages and videos playing in the background. Both are off until you turn them on.",
+    description = "Native side of Keep media playing (background voice messages and videos, pop-out window) and " +
+        "music-quality Bluetooth in calls. Switch them on in Discord → Settings → AngelCord → Features.",
 ) {
     compatibleWith(COMPATIBILITY_DISCORD)
     dependsOn(extensionPatch)

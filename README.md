@@ -12,7 +12,7 @@ Morphe patches for Discord on Android (tested target: 356.11 - Stable). Rewrite 
   Metro initializes them (`core/00-core.js`), not by module ID.
 - **Settings** are in one place: Discord → Settings → AngelCord. Features has the ported features;
   "Privacy, calls and media" opens AngelCord's native screen (`SettingsActivity`) for telemetry,
-  timezone/region, fake deafen/mute, Bluetooth, background media and file names. The same screen is
+  timezone/region, the APK-bundle switch, fake deafen/mute and random file names. The same screen is
   also a launcher shortcut (long-press the Discord icon), which works in safe mode.
 - **JS ↔ native**: JS sends `angelcord:...` messages through `TTIManagerModule.logToDevice`; native
   answers with `angelcord` device events (`Bridge.java`).
@@ -27,11 +27,9 @@ Morphe patches for Discord on Android (tested target: 356.11 - Stable). Rewrite 
 | Media and calls | Switches for music-quality Bluetooth in calls and background voice messages; clearer passkey error. |
 | Clone app | Off by default. Installs a second copy with its own package name, app name, icon color and picture. |
 
-Features (all off until switched on): Hide that you're typing, Replies don't ping by default,
-Random file names (prefix/suffix/length), Skip "Are you sure?" (delete/pin), Open links and files
-without warnings, Full-quality images, Leave group chats silently, Fake deafen and fake mute
-(controls in a call notification), Music-quality Bluetooth in calls, Keep voice messages playing,
-Unlock Discord experiments.
+AngelCord's own JS features (on the Privacy, calls and media screen): random file names
+(prefix/suffix/length) and fake deafen / fake mute / real mute (controls in a call notification).
+Every other feature is a ported Venus feature on Discord → Settings → AngelCord → Features.
 
 ## Ported Venus features
 

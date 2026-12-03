@@ -58,7 +58,8 @@ public final class SettingsActivity extends Activity {
     private void build() {
         list.removeAllViews();
 
-        text("All other AngelCord features are in Discord: Settings → AngelCord → Features.", 13, false);
+        text("All other AngelCord features, including Bluetooth and Keep media playing, are in Discord: "
+                + "Settings → AngelCord → Features.", 13, false);
 
         header("Privacy");
         boolean telemetryOff = settings.optBoolean("disableTelemetry", true);

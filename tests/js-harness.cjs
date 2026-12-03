@@ -1,66 +1,70 @@
-const fs=require('fs');
-const sent=[];
-globalThis.nativeModuleProxy={TTIManagerModule:{logToDevice:m=>sent.push(m)}};
-globalThis.__ANGELCORD_NATIVE__={settings:{hideTyping:true,anonFiles:true,"anonFiles.prefix":"a.b/../‮exe","anonFiles.suffix":"x.exe",replyNoPing:true,silentLeave:true,fakeVoice:true},failed:[]};
-eval(fs.readFileSync(process.argv[2],'utf8'));
-// fake metro
-const mods={};const define=(f,id)=>{mods[id]=f};globalThis.__d=define;
-const cache={};const req=id=>{if(cache[id])return cache[id].exports;const module=cache[id]={exports:{}};mods[id](globalThis,req,null,null,module,module.exports,[]);return module.exports};
-let typed=0;
-__d((g,r,a,b,module)=>{module.exports={default:{startTyping:()=>typed++,stopTyping:()=>typed++}}},1);
-__d((g,r,a,b,module)=>{module.exports={getUploadPayload:u=>({filename:u.filename,x:1}),getAttachmentPayload:u=>({filename:u.filename})}},2);
-__d((g,r,a,b,module)=>{module.exports={createPendingReply:p=>p,createShallowPendingReply:p=>p}},3);
-let leaveArgs;__d((g,r,a,b,module)=>{module.exports={default:{closePrivateChannel:(...a)=>{leaveArgs=a}}}},4);
-let committed=[];class M{getNextState(){return 1} didCommit(s){committed.push(s)}}
-__d((g,r,a,b,module)=>{module.exports={default:M}},5);
-let muted=false;__d((g,r,a,b,module)=>{module.exports={default:{getName:()=>"MediaEngineStore",isSelfMute:()=>muted,isSelfDeaf:()=>false}}},6);
-__d((g,r,a,b,module)=>{module.exports={toggleSelfMute:()=>{muted=!muted},toggleSelfDeaf:()=>{}}},7);
-const listeners={};__d((g,r,a,b,module)=>{module.exports={DeviceEventEmitter:{addListener:(n,f)=>listeners[n]=f},NativeModules:{}}},8);
-for(const i of [1,2,3,4,5,6,7,8]) req(i);
-const t=req(1).default; t.startTyping(); t.stopTyping(); console.log('typing calls (want 0):',typed);
-const up={filename:'SPOILER_Bank statement.tar.gz'}; const p2=req(2);
-console.log('upload:',p2.getUploadPayload(up).filename,'attach:',p2.getAttachmentPayload(up).filename);
-console.log('reply guild:',req(3).createPendingReply({channel:{guild_id:'1'},shouldMention:true}).shouldMention);
-req(4).default.closePrivateChannel('c'); console.log('leave args:',leaveArgs);
-const m=new M(); m.getNextState(); m.didCommit({channelId:'v',selfMute:false,selfDeaf:false});
-listeners.angelcord(JSON.stringify({type:'voice',data:'deaf'}));
-console.log('after fake deaf commit:',committed.at(-1),'mic muted:',muted);
-listeners.angelcord(JSON.stringify({type:'voice',data:'mic'}));
-console.log('mic toggled -> muted:',muted);
-listeners.angelcord(JSON.stringify({type:'voice',data:'deaf'}));
-listeners.angelcord(JSON.stringify({type:'voice',data:'mute'}));
-m.didCommit({channelId:'v',selfMute:false,selfDeaf:false});
-console.log('fake mute commit:',committed.at(-1),'mic muted:',muted);
-listeners.angelcord(JSON.stringify({type:'settings',data:{hideTyping:false}}));
-t.startTyping(); console.log('typing after off (want 1):',typed);
-console.log('messages:',sent.filter(s=>!s.startsWith('angelcord:log:')));
+// Runs angelcord.js in Node against fake Metro modules and checks AngelCord's own JS features.
+// Usage: node tests/js-harness.cjs patches/src/main/resources/angelcord/angelcord.js
+const fs = require("fs");
+let failed = 0;
+const check = (name, ok, got) => { console.log((ok ? "ok   " : "FAIL ") + name + (ok ? "" : " (got " + JSON.stringify(got) + ")")); if (!ok) failed++; };
 
-// ---- batch 2 ----
-AC_ = globalThis.AngelCord;
-let shown = 0, confirmed = 0;
-__d((g,r,a,b,module)=>{module.exports={intl:{string:t=>t.text},t:{AMvpS4:{text:"Delete Message"},"vXZ+Fo":{text:"Are you sure?"},WG5dyo:{text:"Pin it?"},NjEPp7:{text:"Unpin it?"}},getSystemLocale:()=>"en"}},20);
-__d((g,r,a,b,module)=>{module.exports={default:{show:()=>shown++,close(){},closeAll(){},openLazy(){}}}},21);
-__d((g,r,a,b,module)=>{module.exports={default:{getName:()=>"MaskedLinkStore",isTrustedDomain:()=>false}}},22);
-__d((g,r,a,b,module)=>{module.exports={isSuspiciousDownload:()=>"exe"}},23);
-__d((g,r,a,b,module)=>{module.exports={getMobileOptimizedSrc:(s)=>s+"&resized",default:{}}},24);
-__d((g,r,a,b,module)=>{module.exports={getUserAvatarURL:()=>"https://cdn.discordapp.com/avatars/1/a.png?size=64",getUserBannerURL:()=>({uri:"https://cdn.discordapp.com/banners/1/b.png?size=300"})}},25);
-let staffHandled=null; const handlers=[{name:"ExperimentStore",actionHandler:a=>{staffHandled=a.user.flags}},{name:"Other",actionHandler:()=>{throw 1}}];
-const subs={};
-__d((g,r,a,b,module)=>{module.exports={default:{dispatch(){},subscribe:(t,f)=>subs[t]=f,unsubscribe(){},_actionHandlers:{getOrderedActionHandlers:()=>handlers}}}},26);
-__d((g,r,a,b,module)=>{module.exports={default:{getName:()=>"UserStore",getCurrentUser:()=>({id:"me",flags:4})}}},27);
-__d((g,r,a,b,module)=>{module.exports={UserFlags:{STAFF:1}}},28);
-__d((g,r,a,b,module)=>{module.exports={default:{getName:()=>"ExperimentStore",getSerializedState:()=>({}),emitChange(){}}}},29);
-__d((g,r,a,b,module)=>{module.exports={isStaffEnv:()=>false}},30);
-listeners.angelcord(JSON.stringify({type:'settings',data:{skipConfirm:true,alwaysTrust:true,fullImages:true,experiments:true,"skipConfirm.pins":false}}));
-for (const i of [20,21,22,23,24,25,26,27,28,29,30]) req(i);
-const al=req(21).default;
-al.show({body:"Delete Message",onConfirm:()=>confirmed++}); al.show({children:{props:{title:"Pin it?"}},onConfirm:()=>confirmed++}); al.show({body:"Leave server?",onConfirm:()=>confirmed++});
-console.log('confirm skipped (want 1):',confirmed,'shown (want 2):',shown);
-console.log('trusted:',req(22).default.isTrustedDomain('x'),'suspicious:',req(23).isSuspiciousDownload('a.exe'));
-console.log('img:',req(24).getMobileOptimizedSrc('https://media.discordapp.net/attachments/1/2/p.png?ex=1&width=200&height=100',800,600));
-console.log('img too big kept:',req(24).getMobileOptimizedSrc('https://media.discordapp.net/attachments/1/2/p.png?width=2',9000,9000));
-console.log('avatar:',req(25).getUserAvatarURL(),'banner:',req(25).getUserBannerURL().uri);
-console.log('staff me:',req(30).isStaffEnv({id:"me"}),'other:',req(30).isStaffEnv({id:"x"}),'flags sent:',staffHandled);
-listeners.angelcord(JSON.stringify({type:'settings',data:{skipConfirm:true,alwaysTrust:true,fullImages:true,experiments:true,"skipConfirm.pins":true}}));
-al.show({children:{props:{title:"Pin it?"}},onConfirm:()=>confirmed++});
-console.log('pin skipped after option change (want 2):',confirmed);
+const sent = [];
+globalThis.nativeModuleProxy = {TTIManagerModule: {logToDevice: m => sent.push(m)}};
+globalThis.__ANGELCORD_NATIVE__ = {bundle: "asset", failed: [], settings: {
+    anonFiles: true, "anonFiles.prefix": "a.b/../‮exe", "anonFiles.suffix": "x.exe",
+    fakeVoice: true, spoofTimeZone: "Asia/Tokyo", spoofRegion: "ja-JP"}};
+const realLog = console.log;
+console.log = (...a) => { if (!String(a[0]).startsWith("AngelCord ")) realLog(...a); };
+eval(fs.readFileSync(process.argv[2], "utf8"));
+
+// Fake Metro: define, require (cached), fileFinishedImporting for source paths.
+const mods = {}, cache = {};
+globalThis.__d = (f, id) => { mods[id] = f; };
+const req = id => {
+    if (cache[id]) return cache[id].exports;
+    const module = cache[id] = {exports: {}};
+    mods[id](globalThis, req, null, null, module, module.exports, []);
+    return module.exports;
+};
+__d((g, r, a, b, module) => { module.exports = {fileFinishedImporting: () => {}}; }, 2);
+req(2);
+const define = (id, path, make) => __d((g, r, a, b, module) => { module.exports = make(); if (path) req(2).fileFinishedImporting(path); }, id);
+
+define(10, null, () => ({getUploadPayload: u => ({filename: u.filename}), getAttachmentPayload: u => ({filename: u.filename})}));
+const committed = [];
+class Manager { getNextState() { return 1; } didCommit(s) { committed.push(s); } }
+define(11, null, () => ({default: Manager}));
+let muted = false;
+define(12, null, () => ({default: {getName: () => "MediaEngineStore", isSelfMute: () => muted, isSelfDeaf: () => false}}));
+define(13, null, () => ({toggleSelfMute: () => { muted = !muted; }, toggleSelfDeaf: () => {}}));
+const listeners = {};
+define(14, null, () => ({DeviceEventEmitter: {addListener: (n, f) => { listeners[n] = f; }}, NativeModules: {}}));
+define(15, "../discord_common/js/packages/analytics-utils/getSuperProperties.tsx", () => ({getSuperProperties: () => ({os: "Android", system_locale: "de-DE"})}));
+for (const id of [10, 11, 12, 13, 14, 15]) req(id);
+const event = (type, data) => listeners.angelcord(JSON.stringify({type, data}));
+
+// Random file names
+const upload = {filename: "SPOILER_Bank statement.tar.gz"};
+const name = req(10).getUploadPayload(upload).filename;
+check("random name keeps spoiler and .tar.gz", /^SPOILER_abexe[A-Za-z0-9]{10}xexe\.tar\.gz$/.test(name), name);
+check("upload and attachment names match", req(10).getAttachmentPayload(upload).filename === name, req(10).getAttachmentPayload(upload).filename);
+
+// Fake deafen / fake mute / real mute
+const m = new Manager(); m.getNextState(); m.didCommit({channelId: "v", selfMute: false, selfDeaf: false});
+event("voice", "deaf");
+check("fake deafen shows deafened, mic muted", committed.at(-1).selfDeaf === true && muted === true, [committed.at(-1), muted]);
+event("voice", "mic");
+check("real mute toggle unmutes mic", muted === false, muted);
+event("voice", "deaf"); event("voice", "mute");
+m.didCommit({channelId: "v", selfMute: false, selfDeaf: false});
+check("fake mute shows muted, mic on", committed.at(-1).selfMute === true && !committed.at(-1).selfDeaf && muted === false, [committed.at(-1), muted]);
+
+// Timezone and region
+check("JS timezone offset (Tokyo)", new Date("2026-12-03T12:00:00Z").getTimezoneOffset() === -540, new Date().getTimezoneOffset());
+check("Intl timezone", Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Tokyo", Intl.DateTimeFormat().resolvedOptions().timeZone);
+check("super properties region (by source path)", req(15).getSuperProperties().system_locale === "ja-JP", req(15).getSuperProperties());
+
+// Switching a feature off removes its hooks
+event("settings", {fakeVoice: false});
+m.didCommit({channelId: "v", selfMute: false, selfDeaf: false});
+check("fake voice off passes state through", committed.at(-1).selfMute === false, committed.at(-1));
+check("native bridge got ready", sent.includes("angelcord:ready"), sent.slice(0, 3));
+
+realLog(failed ? failed + " failed" : "all passed");
+process.exit(failed ? 1 : 0);

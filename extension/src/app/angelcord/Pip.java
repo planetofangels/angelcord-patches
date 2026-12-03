@@ -44,7 +44,7 @@ public final class Pip {
     private Pip() {}
 
     static boolean enabled() {
-        return Settings.bool("backgroundAudio", false) && Settings.bool("backgroundAudio.pip", true);
+        return Media.videoOn();
     }
 
     /** From Media.keepVideo: remembers the listener; false while closing the window lets it pause. */

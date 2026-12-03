@@ -36,25 +36,25 @@ FEATURES = {
     "youBarSettings": True, "splitMessages": True, "translate": True, "userNotif": True,
     "accountSwitcher": True, "appIcons": True, "nitroThemes": True, "customThemes": True,
     "iconPacks": True, "serverInfo": True, "serverEdit": True, "fixEmbeds": True, "tenorGifs": True,
-    "hideBlocked": True, "bulkDelete": False, "cleanChannels": True, "voiceOptions": True,
+    "hideBlocked": True, "cleanChannels": True, "voiceOptions": True,
     "staffTag": True, "removedAlerts": True, "hideAnything": True, "clickableMentions": True,
     "expandBar": True, "guildLurk": True, "timeoutDuration": True, "dndBanners": True,
     "landscapeFull": True, "voiceDownload": True, "cloneExpressions": True, "listenAlong": True,
     "hypeSquad": True, "customIdle": True, "mutualGroupDMs": True, "fastDeleteChannels": True,
     "pauseInvites": True, "viewRaw": True,
-    # Native parts: font and compression are ported to Java (app.angelcord.venus); phone emojis,
-    # Material You and the video pop-out hooked code Discord 356 rewrote, so they stay off.
-    "systemFont": True, "compressUploads": True, "systemEmoji": True,
-    "materialYou": True, "backgroundMedia": False,
-    # Dropped on request, or for ban risk (badges fakes analytics events).
-    "pastelize": False, "platformSpoof": False, "silentEdit": False, "silentDelete": False,
-    "localEdit": False, "messageHighlight": False, "voice": False,
+    # Native parts ported or re-targeted in Java (app.angelcord.venus, Media.java, Pip.java).
+    "systemFont": True, "compressUploads": True, "systemEmoji": True, "materialYou": True,
+    "backgroundMedia": True, "noHandsfree": True,
+    # Venus's versions of features AngelCord once had twice.
+    "noTyping": True, "quietReplies": True, "silentLeave": True, "quickDelete": True, "noConfirmPin": True,
+    "alwaysTrust": True, "fullImages": True, "experiments": True,
     # Risky: asks before turning on (Venus's RISKY_FEATURES warning).
     "badges": True,
-    # AngelCord's own versions (settings in the AngelCord screen).
-    "noTyping": False, "anonFiles": False, "quietReplies": False, "silentLeave": False,
-    "fakeDeafen": False, "quickDelete": False, "noConfirmPin": False, "alwaysTrust": False,
-    "fullImages": False, "experiments": False, "noHandsfree": False,
+    # Dropped on request.
+    "pastelize": False, "platformSpoof": False, "silentEdit": False, "silentDelete": False,
+    "localEdit": False, "messageHighlight": False, "voice": False, "bulkDelete": False,
+    # AngelCord's own versions (Privacy, calls and media screen): prefix/suffix, fake mute.
+    "anonFiles": False, "fakeDeafen": False,
 }
 
 BRIDGE = r'''
@@ -250,7 +250,7 @@ def main():
     sub("        status.menu = true;\n        return next;",
         "        next.VENUS_NATIVE = { type: \"pressable\", parent: undefined, withArrow: true, IconComponent: venusIcon(8495, \"LockIcon\", icon),\n" +
         "            useTitle: () => { useLanguage(); return tr(\"Privacy, calls and media\"); },\n" +
-        "            useDescription: () => tr(\"Telemetry, timezone and region, fake deafen and mute, Bluetooth, background media, file names.\"),\n" +
+        "            useDescription: () => tr(\"Telemetry, timezone and region, fake deafen and mute, random file names.\"),\n" +
         "            onPress: () => { try { if (files) files.fileExists(\"venus-angelcord-v1:settings\"); } catch (_) {} } };\n" +
         "        status.menu = true;\n        return next;")
     sub("section(\"Venus\", [\"VENUS_PLUGINS\", \"VENUS_LANGUAGE\", \"VENUS_BACKUP\", \"VENUS_GENERAL\"])",

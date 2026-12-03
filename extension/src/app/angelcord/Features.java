@@ -41,50 +41,19 @@ final class Features {
         return new Option(key, Kind.SWITCH, title, summary, fallback);
     }
 
+    /** Features whose switches live here; everything else is on Discord → Settings → AngelCord → Features. */
     static final List<Feature> ALL = Arrays.asList(
-            new Feature("hideTyping", "Sending", "Hide that you're typing",
-                    "Others don't see \"is typing…\" while you write."),
-            new Feature("replyNoPing", "Sending", "Replies don't ping by default",
-                    "New replies start with the @ ping switched off. You can still turn it on per reply.",
-                    sw("servers", "In servers", null, true),
-                    sw("groups", "In group chats", null, true),
-                    sw("keepWhenMentioned", "Keep the ping when they pinged you", null, false)),
-            new Feature("anonFiles", "Sending", "Random file names",
-                    "Files you send get a random name instead of the one on your phone. The file type stays.",
-                    new Option("prefix", Kind.TEXT, "Prefix", "Text before the random part. Dots and slashes are removed.", ""),
-                    new Option("suffix", Kind.TEXT, "Suffix", "Text after the random part, before the file type.", ""),
-                    new Option("length", Kind.NUMBER, "Random characters", "4 to 32.", 10)),
-            new Feature("skipConfirm", "Messages", "Skip \"Are you sure?\"",
-                    "No confirmation when deleting or pinning messages. Other dialogs (leaving, banning) stay.",
-                    sw("deletes", "When deleting a message", null, true),
-                    sw("pins", "When pinning or unpinning", null, true)),
-            new Feature("alwaysTrust", "Messages", "Open links and files without warnings",
-                    "No \"Leaving Discord\" or suspicious-file warnings.",
-                    sw("links", "Links", null, true),
-                    sw("files", "Files", null, true)),
-            new Feature("fullImages", "Messages", "Full-quality images",
-                    "Loads the original picture instead of Discord's compressed copy. Uses more data.",
-                    sw("avatars", "Sharper profile pictures and banners", null, true),
-                    sw("gifs", "Also original GIFs", "Can use a lot of data.", false)),
-            new Feature("silentLeave", "People", "Leave group chats silently",
-                    "Leaving a group chat doesn't post \"left the group\"."),
-            new Feature("fakeVoice", "Voice", "Fake deafen and fake mute",
+            new Feature("fakeVoice", "Calls", "Fake deafen and fake mute",
                     "Change what others see of your mic and headphones during a call. Controls appear in a "
                             + "notification while you're in a call. Fake deafen: you look deafened but still hear. "
                             + "Fake mute: you look muted but your mic keeps sending. Mute mic: really mutes you.",
                     sw("muteOnDeafen", "Mute my mic when fake deafen starts",
-                            "Recommended. You can unmute with Mute mic in the notification.", true))
-,
-            new Feature("bluetoothA2dp", "Voice", "Music-quality Bluetooth in calls",
-                    "Keeps Bluetooth headphones out of the muffled hands-free mode during calls. Your phone's own "
-                            + "microphone is used instead of the headphones'."),
-            new Feature("backgroundAudio", "Voice", "Keep media playing",
-                    "Voice messages and videos keep playing when you leave Discord or turn off the screen.",
-                    sw("pip", "Pop out playing videos",
-                            "Leaving Discord while a video plays shows it in a small window. Not during calls.", true)),
-            new Feature("experiments", "Advanced", "Unlock Discord experiments",
-                    "Shows Discord's Dev Tools and Experiments pages in Discord's settings. Only on this phone. "
-                            + "Changing experiments can break things; reopen Discord after switching this off.")
+                            "Recommended. You can unmute with Mute mic in the notification.", true)),
+            new Feature("anonFiles", "Files", "Random file names",
+                    "Files you send get a random name instead of the one on your phone. The file type stays.",
+                    new Option("prefix", Kind.TEXT, "Prefix", "Text before the random part. Dots and slashes are removed.", ""),
+                    new Option("suffix", Kind.TEXT, "Suffix", "Text after the random part, before the file type.", ""),
+                    new Option("length", Kind.NUMBER, "Random characters", "4 to 32.", 10))
     );
 
     private Features() {}
