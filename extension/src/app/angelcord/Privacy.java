@@ -45,6 +45,24 @@ public final class Privacy {
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) discord/";
     private static final Pattern SCIENCE = Pattern.compile("^https?://[^/]*discord(app)?\\.com/api/(v\\d+/)?science(/|\\?|$)");
 
+    private static final Pattern REQUEST_URL = Pattern.compile("url=([^,}\\s]+)");
+
+    /**
+     * Called by OkHttp's bridge interceptor for every OkHttp request ([request] is OkHttp's obfuscated
+     * Request; its toString() is "Request{method=…, url=…, …}"). Throws for tracking endpoints while
+     * telemetry is off, except /science with the desktop User-Agent (Complete badges automatically).
+     */
+    public static void checkOkHttp(Object request, String userAgent) throws java.io.IOException {
+        if (request == null || !Settings.telemetryOff()) return;
+        java.util.regex.Matcher m = REQUEST_URL.matcher(String.valueOf(request));
+        if (!m.find()) return;
+        String url = m.group(1);
+        if (!TRACKING.matcher(url).find()) return;
+        if (SCIENCE.matcher(url).find() && userAgent != null && userAgent.startsWith(DESKTOP_AGENT)) return;
+        Health.blocked(url.replaceAll("\\?.*", ""));
+        throw new java.io.IOException("Blocked by AngelCord (Disable telemetry)");
+    }
+
     /** Headers of the request whose URL is checked next on this thread (set by the sendRequest patch). */
     private static final ThreadLocal<ReadableArray> pendingHeaders = new ThreadLocal<>();
 

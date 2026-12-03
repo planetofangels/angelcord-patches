@@ -277,6 +277,27 @@ val disableTelemetryPatch = bytecodePatch(
             )
         }
 
+        guarded("OkHttp filter") {
+            // Backup layer for Discord's native (Java/Kotlin) requests: OkHttp's bridge interceptor runs for
+            // every OkHttp request. Privacy.checkOkHttp throws IOException for tracking endpoints, so the
+            // call fails like a network error.
+            val i = findOkHttpInterceptor()
+            check(i.method.localRegisters() >= 3) { "interceptor has too few free registers" }
+            i.method.addInstructions(
+                0,
+                """
+                    move-object/from16 v0, p1
+                    iget-object v0, v0, ${i.request}
+                    iget-object v1, v0, ${i.headersField}
+                    const-string v2, "User-Agent"
+                    invoke-virtual { v1, v2 }, ${i.headerGet}
+                    move-result-object v1
+                    invoke-static { v0, v1 }, $PRIVACY->checkOkHttp(Ljava/lang/Object;Ljava/lang/String;)V
+                """,
+            )
+            println("[angelcord] OkHttp filter: ${i.type}->${i.method.name}")
+        }
+
         guarded("install referrer service") {
             val n = filterStrings(
                 match = { it == "com.google.android.finsky.BIND_GET_INSTALL_REFERRER_SERVICE" },

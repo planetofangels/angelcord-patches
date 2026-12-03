@@ -20,7 +20,7 @@ Morphe patches for Discord on Android (tested target: 356.11 - Stable). Rewrite 
 | Patch | What it does |
 | --- | --- |
 | AngelCord | Loader, settings screen, features. |
-| Disable telemetry | On by default, switchable in settings (with a warning). Stubs crash reporting, Sentry, jank/TTI/touch logging, AppsFlyer, advertising ID and install referrer; empties Sentry DSNs; points `/science`, `/track`, `/metrics` and tracker hosts at `blocked.invalid`. |
+| Disable telemetry | On by default, switchable in settings (with a warning). Stubs crash reporting, Sentry, jank/TTI/touch logging, AppsFlyer, advertising ID and install referrer; empties Sentry DSNs; points `/science`, `/track`, `/metrics` and tracker hosts at `blocked.invalid` (JS requests), and fails the same requests from native code in OkHttp's interceptor. |
 | Timezone and region spoofing | Settings → Privacy. Java `TimeZone`/`Locale` defaults, `X-Discord-Timezone` and `system_locale` in `X-Super-Properties`. |
 | Media and calls | Switches for music-quality Bluetooth in calls and background voice messages; clearer passkey error. |
 | Clone app | Off by default. Installs a second copy with its own package name, app name, icon color and picture. |
