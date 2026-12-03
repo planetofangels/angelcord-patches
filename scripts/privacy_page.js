@@ -9,8 +9,11 @@
     function angelCordRestart() {
         try { if (files) files.fileExists("venus-font-v1:restart"); } catch (_) {}
     }
-    function askAngelCordRestart(what) {
-        confirmAction("Reopen Discord?", what + " applies fully after Discord reopens.", "Reopen now", angelCordRestart);
+    // Settings that only apply fully after a restart mark this; the page then shows a floating
+    // "Restart Discord" button at the bottom.
+    let angelCordNeedsRestart = false;
+    function askAngelCordRestart() {
+        angelCordNeedsRestart = true;
     }
     let angelCordLists = null;
     function loadAngelCordLists(done) {
@@ -29,7 +32,7 @@
         const value = ACP.get(props.setting, "");
         const Row = ui.TableRow, Group = ui.TableRowGroup || RN.View;
         if (!Row) return null;
-        const choose = v => { animateLayout(); ACP.set(props.setting, v); setOpen(false); setQuery(""); askAngelCordRestart(tr(props.title)); };
+        const choose = v => { animateLayout(); askAngelCordRestart(); ACP.set(props.setting, v); setOpen(false); setQuery(""); };
         const q = query.trim().toLowerCase();
         const shown = (items || []).filter(v => !q || v.toLowerCase().indexOf(q) >= 0).slice(0, 40);
         const input = {placeholder:tr("Search"), value:query, autoCorrect:false, autoCapitalize:"none"};
@@ -54,11 +57,11 @@
             el(ui.TextInput, {value:String(ACP.get(setting, fallback)), onChange:t => ACP.set(setting, setting.endsWith(".length") ? Math.max(4, Math.min(32, parseInt(t, 10) || 10)) : String(t || "")),
                 autoCorrect:false, autoCapitalize:"none", keyboardType:setting.endsWith(".length") ? "number-pad" : "default"})) : null;
         const telemetry = value => {
-            if (value) { ACP.set("disableTelemetry", true); askAngelCordRestart(tr("Disable telemetry")); return; }
+            if (value) { askAngelCordRestart(); ACP.set("disableTelemetry", true); return; }
             confirmAction("Turn telemetry back on?",
                 "Discord will again receive usage analytics (what you open and tap), crash reports with device details and logs, " +
                 "performance stats, your advertising ID and how you installed the app (AppsFlyer).",
-                "Turn on telemetry", () => { ACP.set("disableTelemetry", false); askAngelCordRestart(tr("Disable telemetry")); });
+                "Turn on telemetry", () => { askAngelCordRestart(); ACP.set("disableTelemetry", false); });
         };
         const fake = ACP.get("fakeVoice", false) === true, anon = ACP.get("anonFiles", false) === true;
         const groups = [
@@ -68,7 +71,7 @@
                     true, rowIcon(8495, "LockIcon"), telemetry),
                 sw("bundle", "pinBundle", "Use Discord's bundle from the APK",
                     "Ignore Discord's over-the-air JavaScript updates and run the one AngelCord was checked against. Recommended.",
-                    true, rowIcon(16625, "WrenchIcon"), v => { ACP.set("pinBundle", v); askAngelCordRestart(tr("This")); })),
+                    true, rowIcon(16625, "WrenchIcon"), v => { askAngelCordRestart(); ACP.set("pinBundle", v); })),
             el(SearchPicker, {key:"tz", setting:"spoofTimeZone", list:"zones", title:"Timezone Discord sees",
                 hint:"What Discord's servers and app see. Your own clock doesn't change.", icon:rowIcon(5150, "ClockIcon")}),
             el(SearchPicker, {key:"region", setting:"spoofRegion", list:"regions", title:"Region Discord sees",
@@ -84,6 +87,18 @@
             anon ? text("prefix", "anonFiles.prefix", "Prefix (before the random part)", "") : null,
             anon ? text("suffix", "anonFiles.suffix", "Suffix (before the file type)", "") : null,
             anon ? text("length", "anonFiles.length", "Random characters (4 to 32)", 10) : null,
-            footnote("note", "These settings also open from the AngelCord launcher shortcut (long-press the Discord icon), which works even in safe mode.")];
-        return settingsBody(ui, groups);
+            footnote("note", "These settings also open from the AngelCord launcher shortcut (long-press the Discord icon), which works even in safe mode."),
+            angelCordNeedsRestart ? el(RN.View, {key:"space", style:{height:72}}) : null];
+        const body = settingsBody(ui, groups);
+        if (!angelCordNeedsRestart) return body;
+        // Floating over the bottom of the page until Discord restarts.
+        const Button = inspectedExport(5479, "Button"), label = tr("Restart Discord");
+        const restart = () => { haptic("SELECTION"); angelCordRestart(); };
+        return el(RN.View, {style:{flex:1}},
+            body,
+            el(RN.View, {pointerEvents:"box-none", style:{position:"absolute", left:16, right:16, bottom:24}},
+                popIn("restart", Button ? el(Button, {text:label, size:"lg", variant:"primary", grow:true, onPress:restart}) :
+                    el(RN.Pressable || RN.View, {onPress:restart, accessibilityRole:"button", accessibilityLabel:label,
+                        style:{height:48, borderRadius:24, alignItems:"center", justifyContent:"center", backgroundColor:"#5865f2", elevation:6}},
+                        el(RN.Text, {style:{color:"#ffffff", fontWeight:"600", fontSize:16}}, label)))));
     }
