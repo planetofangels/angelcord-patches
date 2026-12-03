@@ -202,6 +202,18 @@ def main():
         "        if (key === \"systemEmojiColor\" && settings.systemEmoji && !backup.restoring && status.storage !== \"loading\") later(() => askRestart(\"emoji\"), 0);\n" +
         "        if (key === \"systemEmoji\" && features.systemEmoji && !backup.restoring")
 
+    # Badges "Add hours now": up to 10,000 hours, chosen on a slider (1-500 grey, 500-10,000 red), with one
+    # warning and a red button tapped twice instead of checkboxes, a typed word and a dialog.
+    start = src.index("        if (step === 0) return el(RN.View, {style:danger.box},")
+    end = src.index("    function BadgeSettings() {")
+    src = src[:start] + (ROOT / "scripts/badge_panel.js").read_text(encoding="utf-8") + src[end:]
+    sub("        return Math.max(0, Math.min(BADGE_GRANT_MAX, room.free, room.total - have, BADGE_TIME_TOP - have, BADGE_TIME_TOP - badgeGrantRecord().hours));",
+        "        return Math.max(0, Math.min(BADGE_GRANT_MAX_TOTAL, room.free, room.total - have, BADGE_GRANT_MAX_TOTAL - have, BADGE_GRANT_MAX_TOTAL - badgeGrantRecord().hours));")
+    sub("    function badgeGrantTopReached() { const have = badgeGrantHave(); return have != null && have >= BADGE_TIME_TOP || badgeGrantRecord().hours >= BADGE_TIME_TOP; }",
+        "    function badgeGrantTopReached() { const have = badgeGrantHave(); return have != null && have >= BADGE_GRANT_MAX_TOTAL || badgeGrantRecord().hours >= BADGE_GRANT_MAX_TOTAL; }")
+    sub("tr(\"You're at the 5,000 hour top tier already.\")", "tr(\"You're at the 10,000 hour limit already.\")")
+    sub("tr(\"This is the risky way, so it asks you to confirm three times.\")", "tr(\"Risky. Up to 10,000 hours; above 500 is much more noticeable.\")")
+
     # Direct requires by Venus ID.
     src = src.replace("global.__r(", "venusRequire(")
     src = src.replace('typeof global.__r !== "function"', "false")
