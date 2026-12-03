@@ -267,11 +267,13 @@ def main():
     # settings opens AngelCord's native screen (telemetry, timezone/region, fake deafen/mute, Bluetooth,
     # background media, random file names) through the FileModule channel.
     sub("        status.menu = true;\n        return next;",
-        "        next.VENUS_NATIVE = { type: \"pressable\", parent: undefined, withArrow: true, IconComponent: venusIcon(8495, \"LockIcon\", icon),\n" +
-        "            useTitle: () => { useLanguage(); return tr(\"Privacy, calls and media\"); },\n" +
-        "            useDescription: () => tr(\"Telemetry, timezone and region, fake deafen and mute, random file names.\"),\n" +
-        "            onPress: () => { try { if (files) files.fileExists(\"venus-angelcord-v1:settings\"); } catch (_) {} } };\n" +
+        "        route(\"VENUS_NATIVE\", \"Privacy, calls and media\", [], undefined, venusIcon(8495, \"LockIcon\", icon));\n" +
+        "        next.VENUS_NATIVE.screen.getComponent = () => AngelCordPrivacyPage;\n" +
+        "        next.VENUS_NATIVE.useDescription = () => tr(\"Telemetry, timezone and region, fake deafen and mute, random file names.\");\n" +
         "        status.menu = true;\n        return next;")
+    # The page itself (scripts/privacy_page.js), placed before the settings registry that routes to it.
+    sub("    function nativeRegistry(registry) {",
+        (ROOT / "scripts/privacy_page.js").read_text(encoding="utf-8") + "    function nativeRegistry(registry) {")
     sub("section(\"Venus\", [\"VENUS_PLUGINS\", \"VENUS_LANGUAGE\", \"VENUS_BACKUP\", \"VENUS_GENERAL\"])",
         "section(\"Venus\", [\"VENUS_PLUGINS\", \"VENUS_NATIVE\", \"VENUS_LANGUAGE\", \"VENUS_BACKUP\", \"VENUS_GENERAL\"])")
 

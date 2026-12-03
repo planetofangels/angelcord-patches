@@ -27,6 +27,23 @@ public final class FileBridge {
             if (request.startsWith("venus-emoji-v1:")) return SystemEmoji.dispatch(request, promise);
             if (request.startsWith("venus-monet-v1:")) return SystemColors.dispatch(request, promise);
             if (request.startsWith("venus-compress-v1:")) return Compressor.dispatch(request, promise);
+            if (request.equals("venus-angelcord-v1:lists")) {
+                // Timezones and regions for the in-Discord Privacy page.
+                org.json.JSONObject out = new org.json.JSONObject();
+                java.util.List<String> zones = new java.util.ArrayList<>();
+                zones.add("UTC");
+                for (String id : java.util.TimeZone.getAvailableIDs()) {
+                    if (id.contains("/") && !id.startsWith("Etc/") && !id.startsWith("SystemV/")) zones.add(id);
+                }
+                java.util.TreeSet<String> regions = new java.util.TreeSet<>();
+                for (java.util.Locale l : java.util.Locale.getAvailableLocales()) {
+                    if (!l.getCountry().isEmpty() && l.getVariant().isEmpty() && l.getScript().isEmpty()) regions.add(l.toLanguageTag());
+                }
+                out.put("zones", new org.json.JSONArray(zones));
+                out.put("regions", new org.json.JSONArray(regions));
+                promise.resolve(out.toString());
+                return true;
+            }
             if (request.equals("venus-angelcord-v1:settings")) {
                 // The "Privacy, calls and media" row on the AngelCord page.
                 android.content.Context c = AngelCord.context();
