@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-03T19:43:37",
-  "description": "### Features\n\n- **Discord - Strip location from JPEG uploads:** Remove GPS and other EXIF, XMP, and IPTC metadata before uploading, even below the compression limit. The setting is on by default and preserves photo orientation and the original file.\n",
-  "download_url": "https://github.com/planetofangels/angelcord-patches/releases/download/v1.12.0/angelcord-1.12.0.mpp",
-  "page_url": "https://github.com/planetofangels/angelcord-patches/releases/tag/v1.12.0",
+  "created_at": "2026-12-03T19:53:44",
+  "description": "### Bug Fixes\n\n- **Discord - Fix link previews:** Default to KKTikTok and KKInstagram. Leave TikTok short links untouched and continue removing Instagram’s `igsh` and `igshid` when tracking cleanup is enabled.\n",
+  "download_url": "https://github.com/planetofangels/angelcord-patches/releases/download/v1.12.1/angelcord-1.12.1.mpp",
+  "page_url": "https://github.com/planetofangels/angelcord-patches/releases/tag/v1.12.1",
   "signature_download_url": "",
-  "version": "1.12.0"
+  "version": "1.12.1"
 }
