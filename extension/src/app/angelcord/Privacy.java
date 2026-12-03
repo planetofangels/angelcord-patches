@@ -40,9 +40,43 @@ public final class Privacy {
         return Settings.telemetryOff() ? "app.angelcord.NO_REFERRER" : action;
     }
 
-    /** URL of every JavaScript fetch/XHR. Tracking endpoints go to an address that doesn't exist. */
+    /** User-Agent the ported Quests and badges code uses (Discord for Windows); nothing else sends it. */
+    private static final String DESKTOP_AGENT =
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) discord/";
+    private static final Pattern SCIENCE = Pattern.compile("^https?://[^/]*discord(app)?\\.com/api/(v\\d+/)?science(/|\\?|$)");
+
+    /** Headers of the request whose URL is checked next on this thread (set by the sendRequest patch). */
+    private static final ThreadLocal<ReadableArray> pendingHeaders = new ThreadLocal<>();
+
+    public static void requestHeaders(ReadableArray headers) {
+        pendingHeaders.set(headers);
+    }
+
+    private static boolean desktopAgent(ReadableArray headers) {
+        if (headers == null) return false;
+        try {
+            for (int i = 0; i < headers.size(); i++) {
+                ReadableArray pair = headers.getArray(i);
+                if ("User-Agent".equalsIgnoreCase(pair.getString(0))) {
+                    String v = pair.getString(1);
+                    return v != null && v.startsWith(DESKTOP_AGENT);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    /**
+     * URL of every JavaScript fetch/XHR. Tracking endpoints go to an address that doesn't exist.
+     * Exception: "Complete badges automatically" reports play time through /science with the desktop
+     * User-Agent; that request passes, so the feature works while telemetry is blocked.
+     */
     public static String url(String url) {
+        ReadableArray headers = pendingHeaders.get();
+        pendingHeaders.remove();
         if (url == null || !Settings.telemetryOff()) return url;
+        if (SCIENCE.matcher(url).find() && desktopAgent(headers)) return url;
         if (TRACKING.matcher(url).find()) {
             Health.blocked(url.replaceAll("\\?.*", ""));
             return BLOCKED;

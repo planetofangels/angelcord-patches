@@ -48,7 +48,9 @@ FEATURES = {
     "materialYou": True, "backgroundMedia": False,
     # Dropped on request, or for ban risk (badges fakes analytics events).
     "pastelize": False, "platformSpoof": False, "silentEdit": False, "silentDelete": False,
-    "localEdit": False, "messageHighlight": False, "voice": False, "badges": False,
+    "localEdit": False, "messageHighlight": False, "voice": False,
+    # Risky: asks before turning on (Venus's RISKY_FEATURES warning).
+    "badges": True,
     # AngelCord's own versions (settings in the AngelCord screen).
     "noTyping": False, "anonFiles": False, "quietReplies": False, "silentLeave": False,
     "fakeDeafen": False, "quickDelete": False, "noConfirmPin": False, "alwaysTrust": False,

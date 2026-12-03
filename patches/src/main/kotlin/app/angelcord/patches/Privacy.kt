@@ -263,9 +263,12 @@ val disableTelemetryPatch = bytecodePatch(
             val method = mutableClassDefBy("Lcom/facebook/react/modules/network/NetworkingModule;")
                 .methods.single { it.name == "sendRequest" && it.parameterTypes.size == 9 }
             // p0 this, p1 method, p2 url, p3-p4 requestId (double), p5 headers, ...
+            // sendRequest has no spare registers: the headers are handed over first (kept per thread),
+            // then the URL check reads them.
             method.addInstructions(
                 0,
                 """
+                    invoke-static/range { p5 .. p5 }, $PRIVACY->requestHeaders(${BRIDGE}ReadableArray;)V
                     invoke-static/range { p2 .. p2 }, $PRIVACY->url(Ljava/lang/String;)Ljava/lang/String;
                     move-result-object p2
                     invoke-static/range { p5 .. p5 }, $PRIVACY->headers(${BRIDGE}ReadableArray;)${BRIDGE}ReadableArray;
