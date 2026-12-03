@@ -1,0 +1,14 @@
+build/
+patches/build/
+.gradle/
+.kotlin/
+*.apk
+*.apkm
+*.xapk
+apk/
+*.keystore
+*.log
+patches/src/main/resources/angelcord/angelcord.js
+patches/src/main/resources/angelcord/js/venus.js
+patches/src/main/resources/angelcord/venus-i18n/
+*.jks

@@ -1,0 +1,40 @@
+AngelCord
+Copyright (C) 2026 AngelCord contributors
+Licensed under the GNU General Public License v3.0 (see LICENSE).
+
+Most Discord features are ported from Venus Patches 1.21.1 (GPL-3.0),
+vendor/venus-bootstrap.js and vendor/venus-i18n/, converted by scripts/port_venus.py.
+The Java under extension/src/app/angelcord/venus/ is ported from Venus's Kotlin extensions.
+
+Venus credited these plugins and authors, whose ideas several features are based on:
+RemoveBlockedUsers; Uncompressed Discord Images (Knewest); HighResProfileImages (Kawtious);
+NoConfirmPin (Skamt); VoiceDownload (puv); AlwaysTrust (zt, Trwy); Anonymous File Names (k1ng_op);
+ClickableMentions, StaffTag, EditServers (mwittrien); RemovedConnectionAlerts (iyu46);
+SilentLeave (coder.gg); ShowTimeoutDuration, ExpressionCloner (Ven); Listen along and
+Fake deafen (maayan080); GuildLurk, ServerInfo (fshin); Experiments (maisy).
+ReviewDB is a community service by Vendicated (manti.vendicated.dev).
+
+The build template comes from claude-privacy-patches. Morphe is by the Morphe project.
+
+Morphe NOTICE
+=============
+
+7c. Project Name Restriction
+----------------------------
+
+This license does not grant permission to use the name "Morphe", or any
+name, logo, or branding that is confusingly similar, as the name or
+primary identifying mark of any modified version, fork, or derivative work.
+
+Any redistribution or derivative work must adopt a distinct name and
+branding that clearly differentiates it from the Morphe project and does
+not cause confusion as to source or origin.
+
+References to Morphe are permitted solely for descriptive compatibility
+purposes (e.g., "compatible with Morphe" or "XYZ patches for use with Morphe"),
+provided that such references:
+
+- Are accurate, factual, and non-misleading;
+- Do not suggest authorship by the Morphe project; and
+- Appear only in a secondary or descriptive context, not as part of the product or project name.
+
