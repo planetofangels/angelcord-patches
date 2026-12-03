@@ -41,7 +41,7 @@ FEATURES = {
     "expandBar": True, "guildLurk": True, "timeoutDuration": True, "dndBanners": True,
     "landscapeFull": True, "voiceDownload": True, "cloneExpressions": True, "listenAlong": True,
     "hypeSquad": True, "customIdle": True, "mutualGroupDMs": True, "fastDeleteChannels": True,
-    "pauseInvites": True, "viewRaw": True,
+    "pauseInvites": True, "viewRaw": False,
     # Native parts ported or re-targeted in Java (app.angelcord.venus, Media.java, Pip.java).
     "systemFont": True, "compressUploads": True, "systemEmoji": True, "materialYou": True,
     "backgroundMedia": True, "noHandsfree": True,
