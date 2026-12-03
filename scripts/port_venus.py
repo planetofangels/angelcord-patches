@@ -76,7 +76,7 @@ BRIDGE = r'''
         19: e => typeof e.createElement === "function" && typeof e.useState === "function" && typeof e.useEffect === "function",
         584: e => { const d = e.default; return !!d && typeof d === "object" && typeof d.dispatch === "function" &&
             typeof d.subscribe === "function" && "_actionHandlers" in d; },
-        414: e => typeof e === "function" && (e.displayName || e.name) === "Pressable" && "android_disableSound" in e,
+        414: e => typeof e === "function" && (e.displayName || e.name) === "Pressable",
         6727: e => "LegacyScrollView" in e && "LegacyTextInput" in e,
         7165: e => "Clipboard" in e && (typeof e.Clipboard === "object" || typeof e.Clipboard === "function"),
     };
