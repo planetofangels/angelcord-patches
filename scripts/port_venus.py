@@ -70,9 +70,24 @@ BRIDGE = r'''
     }
     const vSeen = {};          // venusId -> module (activated or matched)
     function V356(vid) { const e = VMAP[vid]; return e && e[0] != null ? e[0] : -1; }
+    // Path-less modules whose old export list changed: explicit checks (\`in\` never runs getters).
+    const VCUSTOM = {
+        17: e => "DeviceEventEmitter" in e && "AppRegistry" in e && "NativeModules" in e,
+        19: e => typeof e.createElement === "function" && typeof e.useState === "function" && typeof e.useEffect === "function",
+        584: e => { const d = e.default; return !!d && typeof d === "object" && typeof d.dispatch === "function" &&
+            typeof d.subscribe === "function" && "_actionHandlers" in d; },
+        414: e => typeof e === "function" && (e.displayName || e.name) === "Pressable" && "android_disableSound" in e,
+        6727: e => "LegacyScrollView" in e && "LegacyTextInput" in e,
+        7165: e => "Clipboard" in e && (typeof e.Clipboard === "object" || typeof e.Clipboard === "function"),
+    };
     function vPropsMatch(exports) {
         if (!exports || (typeof exports !== "object" && typeof exports !== "function")) return null;
+        for (const vid in VCUSTOM) {
+            if (vSeen[vid]) continue;
+            try { if (VCUSTOM[vid](exports)) return +vid; } catch (_) {}
+        }
         for (let i = 0; i < VPROPS.length; i++) {
+            if (VCUSTOM[VPROPS[i][0]]) continue;
             const [vid, props] = VPROPS[i];
             if (vSeen[vid]) continue;
             let ok = true;
@@ -87,6 +102,7 @@ BRIDGE = r'''
         const e = VMAP[vid];
         if (!e) return null;
         if (e[1]) { const hit = AC_.findByPath(e[1]); if (hit !== undefined) return hit; }
+        if (VCUSTOM[vid]) { const hit = AC_.find(m => { try { return VCUSTOM[vid](m); } catch (_) { return false; } }); if (hit !== undefined) return hit; }
         if (e[0] == null || !AC_.packagedBundle || typeof global.__r !== "function") {
             if (e[2] && e[2].length) return AC_.find(m => e[2].every(p => p in m)) || null;
             return null;
