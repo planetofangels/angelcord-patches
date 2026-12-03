@@ -209,9 +209,13 @@ public final class SystemFont {
 
     /** Called first by ReactFontManager.getTypeface while on; same nearest-style rule as React Native. */
     public static Typeface typeface(String family, boolean italic, int weight) {
-        // React Native emojis ask for the imported emoji font by this family name.
-        if (SystemEmoji.FAMILY.equals(family)) return SystemEmoji.imported;
-        return typeface(family, weight < 700 ? (italic ? 2 : 0) : (italic ? 3 : 1));
+        try {
+            // React Native emojis ask for the imported emoji font by this family name.
+            if (SystemEmoji.FAMILY.equals(family)) return SystemEmoji.imported;
+            return typeface(family, weight < 700 ? (italic ? 2 : 0) : (italic ? 3 : 1));
+        } catch (Throwable t) {
+            return null;   // Discord loads its own font
+        }
     }
 
     /** The system typeface for one of Discord's families, or null to let Discord load its own. */

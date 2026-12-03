@@ -54,9 +54,14 @@ public final class Privacy {
      */
     public static void checkOkHttp(Object request, String userAgent) throws java.io.IOException {
         if (request == null || !Settings.telemetryOff()) return;
-        java.util.regex.Matcher m = REQUEST_URL.matcher(String.valueOf(request));
-        if (!m.find()) return;
-        String url = m.group(1);
+        String url;
+        try {
+            java.util.regex.Matcher m = REQUEST_URL.matcher(String.valueOf(request));
+            if (!m.find()) return;
+            url = m.group(1);
+        } catch (Throwable t) {
+            return;   // never break a request because the check failed
+        }
         if (!TRACKING.matcher(url).find()) return;
         if (SCIENCE.matcher(url).find() && userAgent != null && userAgent.startsWith(DESKTOP_AGENT)) return;
         Health.blocked(url.replaceAll("\\?.*", ""));

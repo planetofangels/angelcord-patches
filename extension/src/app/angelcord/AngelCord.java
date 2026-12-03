@@ -31,6 +31,13 @@ public final class AngelCord {
         }
         Health.check(app);
         SettingsActivity.addShortcut(app);
+        // A start that lasts 20 seconds didn't crash: leave safe-mode counting (also reset by "JS ready").
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            try {
+                if (!Loader.inSafeMode(app)) Loader.resetStarts(app);
+            } catch (Throwable ignored) {
+            }
+        }, 20000);
     }
 
     /** Discord's application context, or null before MainApplication.onCreate. */

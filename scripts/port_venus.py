@@ -96,6 +96,15 @@ BRIDGE = r'''
         }
         return null;
     }
+    const vMoved = {};
+    function venusExportOf(exports, key) {
+        const value = exports && exports[key];
+        if (value != null || key === "default") return value;
+        if (key in vMoved) return vMoved[key];
+        const owner = AC_.find(m => Object.prototype.hasOwnProperty.call(m, key) && m[key] != null);
+        if (owner === undefined) return value;   // not loaded yet: ask again later
+        return (vMoved[key] = owner[key]);
+    }
     // Venus's require: the module a Venus ID meant, or null when it can't be identified safely.
     function venusRequire(vid) {
         if (vSeen[vid]) return vSeen[vid].exports;
@@ -229,6 +238,11 @@ def main():
         "    function badgeGrantTopReached() { const have = badgeGrantHave(); return have != null && have >= BADGE_GRANT_MAX_TOTAL || badgeGrantRecord().hours >= BADGE_GRANT_MAX_TOTAL; }")
     sub("tr(\"You're at the 5,000 hour top tier already.\")", "tr(\"You're at the 10,000 hour limit already.\")")
     sub("tr(\"This is the risky way, so it asks you to confirm three times.\")", "tr(\"Risky. Up to 10,000 hours; above 500 is much more noticeable.\")")
+
+    # Exports Discord moved to another module (Constants' AuthStates/Permissions in 356): when a Venus
+    # lookup misses, the loaded module that exports that name is used instead.
+    sub("            const exports = global.__r(id), value = exports && exports[key];",
+        "            const exports = global.__r(id), value = venusExportOf(exports, key);")
 
     # Direct requires by Venus ID.
     src = src.replace("global.__r(", "venusRequire(")

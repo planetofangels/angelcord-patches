@@ -73,7 +73,21 @@ val angelCordPatch = bytecodePatch(
                 val load = mutableClassDefBy(type).methods.singleOrNull {
                     it.name == "loadScript" && it.parameterTypes.map(CharSequence::toString) == listOf(DELEGATE)
                 } ?: continue
-                load.addInstructions(0, "invoke-static/range { p0 .. p1 }, $LOADER->preload(Ljava/lang/Object;$DELEGATE)V")
+                if (load.localRegisters() >= 1) {
+                    // Loader.load may run the packaged bundle itself and return its URL.
+                    load.addInstructionsWithLabels(
+                        0,
+                        """
+                            invoke-static/range { p0 .. p1 }, $LOADER->load(Ljava/lang/Object;$DELEGATE)Ljava/lang/String;
+                            move-result-object v0
+                            if-eqz v0, :ac_original
+                            return-object v0
+                        """,
+                        ExternalLabel("ac_original", load.getInstruction(0)),
+                    )
+                } else {
+                    load.addInstructions(0, "invoke-static/range { p0 .. p1 }, $LOADER->preload(Ljava/lang/Object;$DELEGATE)V")
+                }
                 n++
             }
             check(n > 0) { "no loadScript methods" }

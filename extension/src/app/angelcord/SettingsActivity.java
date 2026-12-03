@@ -97,7 +97,21 @@ public final class SettingsActivity extends Activity {
             if (on) for (Features.Option o : f.options) optionRow(f, o);
         }
 
+        header("Advanced");
+        switchRow("Use Discord's bundle from the APK",
+                "Ignore Discord's over-the-air JavaScript updates and run the one shipped in this APK, which "
+                        + "AngelCord's features were checked against. Recommended.",
+                settings.optBoolean("pinBundle", true), v -> { put("pinBundle", v); return true; });
+
         header("Status");
+        if (Loader.inSafeMode(this)) {
+            text("Safe mode: Discord didn't finish starting with AngelCord's features "
+                    + Loader.SAFE_MODE_AFTER + " times, so they're off. Privacy patches still work.", 14, true);
+            Button retry = new Button(this);
+            retry.setText("Try AngelCord features again");
+            retry.setOnClickListener(v -> { Loader.resetStarts(this); restart(); });
+            list.addView(retry);
+        }
         List<String> failed = new ArrayList<>(Health.failed);
         text(failed.isEmpty() ? "All patches applied." : "Not working after a Discord update: " + String.join(", ", failed),
                 14, false);
