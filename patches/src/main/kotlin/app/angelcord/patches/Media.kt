@@ -5,8 +5,12 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLa
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.smali.ExternalLabel
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val MEDIA = "Lapp/angelcord/Media;"
+private const val PIP = "Lapp/angelcord/Pip;"
 private const val AUDIO_MANAGER = "Landroid/media/AudioManager;"
 
 /** The AudioManager calls that put Bluetooth headphones in hands-free mode, and the replacement for each. */
@@ -69,13 +73,45 @@ val mediaPatch = bytecodePatch(
             method.addInstructionsWithLabels(
                 0,
                 """
-                    invoke-static {}, $MEDIA->keepVideo()Z
+                    invoke-static/range { p0 .. p0 }, $MEDIA->keepVideo(Ljava/lang/Object;)Z
                     move-result v0
                     if-eqz v0, :ac_original
                     return-void
                 """,
                 ExternalLabel("ac_original", method.getInstruction(0)),
             )
+        }
+
+        guarded("video pop-out window") {
+            // MainActivity: open the window on leaving (instead of Discord's call PiP when a video plays),
+            // keep Discord's call PiP handling out of it, and pause when the window is closed.
+            val activity = mutableClassDefBy("Lcom/discord/main/MainActivity;")
+            fun guard(name: String, params: List<String>, call: String, last: Int) {
+                val method = activity.methods.single { it.name == name && it.parameterTypes.map(CharSequence::toString) == params }
+                check(method.localRegisters() >= 1) { "$name has no free register" }
+                val superCall = method.implementation!!.instructions.first {
+                    (it.opcode == Opcode.INVOKE_SUPER || it.opcode == Opcode.INVOKE_SUPER_RANGE) &&
+                        ((it as ReferenceInstruction).reference as MethodReference).name == name
+                }
+                val superRef = (superCall as ReferenceInstruction).reference as MethodReference
+                val all = method.parameterRegisters() - 1
+                method.addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static/range { p0 .. p$last }, $PIP->$call
+                        move-result v0
+                        if-eqz v0, :ac_original
+                        invoke-super/range { p0 .. p$all }, $superRef
+                        return-void
+                    """,
+                    ExternalLabel("ac_original", method.getInstruction(0)),
+                )
+            }
+            guard("onUserLeaveHint", listOf(), "onUserLeaveHint(Landroid/app/Activity;)Z", 0)
+            guard("onPictureInPictureModeChanged", listOf("Z"), "onPipModeChanged(Landroid/app/Activity;Z)Z", 1)
+            guard("onPictureInPictureModeChanged", listOf("Z", "Landroid/content/res/Configuration;"), "onPipModeChanged(Landroid/app/Activity;Z)Z", 1)
+            activity.methods.single { it.name == "onStop" && it.parameterTypes.isEmpty() }
+                .addInstructions(0, "invoke-static/range { p0 .. p0 }, $PIP->onStop(Landroid/app/Activity;)V")
         }
 
         guarded("passkey message") {

@@ -65,9 +65,9 @@ public final class Media {
         return manager.setCommunicationDevice(device);
     }
 
-    /** Called at the start of MediaView's onHostPause; true keeps the video playing in the background. */
-    public static boolean keepVideo() {
-        return Settings.bool("backgroundAudio", false);
+    /** Called at the start of MediaView's onHostPause ([listener] is the listener); true keeps the video playing. */
+    public static boolean keepVideo(Object listener) {
+        return Pip.listener(listener) && Settings.bool("backgroundAudio", false);
     }
 
     /** Called at the start of AudioPlayerModule.pauseCurrentPlayer; true skips the pause. */

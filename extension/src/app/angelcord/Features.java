@@ -79,7 +79,9 @@ final class Features {
                     "Keeps Bluetooth headphones out of the muffled hands-free mode during calls. Your phone's own "
                             + "microphone is used instead of the headphones'."),
             new Feature("backgroundAudio", "Voice", "Keep media playing",
-                    "Voice messages and videos keep playing when you leave Discord or turn off the screen."),
+                    "Voice messages and videos keep playing when you leave Discord or turn off the screen.",
+                    sw("pip", "Pop out playing videos",
+                            "Leaving Discord while a video plays shows it in a small window. Not during calls.", true)),
             new Feature("experiments", "Advanced", "Unlock Discord experiments",
                     "Shows Discord's Dev Tools and Experiments pages in Discord's settings. Only on this phone. "
                             + "Changing experiments can break things; reopen Discord after switching this off.")
