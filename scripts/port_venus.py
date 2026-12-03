@@ -275,6 +275,10 @@ def main():
     sub("section(\"Venus\", [\"VENUS_PLUGINS\", \"VENUS_LANGUAGE\", \"VENUS_BACKUP\", \"VENUS_GENERAL\"])",
         "section(\"Venus\", [\"VENUS_PLUGINS\", \"VENUS_NATIVE\", \"VENUS_LANGUAGE\", \"VENUS_BACKUP\", \"VENUS_GENERAL\"])")
 
+    # No "Edit list" button on the Features page (hiding features from the list); the summary stays.
+    sub("            el(Press, {onPress:() => setFeatureEdit(!edit), accessibilityRole:\"button\"",
+        "            false && el(Press, {onPress:() => setFeatureEdit(!edit), accessibilityRole:\"button\"")
+
     # Direct requires by Venus ID.
     src = src.replace("global.__r(", "venusRequire(")
     src = src.replace('typeof global.__r !== "function"', "false")
