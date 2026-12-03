@@ -40,7 +40,7 @@ Use short, descriptive commit subjects like `Remove View raw data`. In pull requ
 
 ## Feature documentation and releases
 
-- Update [FEATURES.md](FEATURES.md) in the same change whenever a patch or feature is added, removed, renamed, or changes behavior, defaults, or compatibility.
+- Keep the complete user-facing feature inventory in [FEATURES.md](FEATURES.md), with one entry per selectable Morphe patch and in-app feature. Add every new feature there in the same change. Update or remove its entry when its name, behavior, default, availability, or compatibility changes. Check the inventory against the patch definitions, AngelCord settings, and enabled Venus feature flags.
 - Record user-visible changes in [CHANGELOG.md](CHANGELOG.md). Use newest-first `## VERSION (YYYY-MM-DD)` headings, sections such as `### Features` or `### Bug Fixes`, and bullets such as `- **Discord - Feature name:** Describe the change.` Include the version's notes in its GitHub Release.
 - Build the matching `.mpp` and attach it to the GitHub Release tagged `v<version>`. Morphe's Add Source link reads `patches-bundle.json` in the root of `main` and fetches `CHANGELOG.md` from the same branch. Update the manifest for the published release with `version` (without `v`), `download_url` (the `.mpp` asset), `page_url`, `created_at` (UTC ISO date and time without an offset), and `description`. Verify the manifest and asset are publicly reachable and import the source in Manager.
 
