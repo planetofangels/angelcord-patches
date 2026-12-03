@@ -29,13 +29,17 @@ const outbox = [];
 let nativeModule = null;
 function findNativeModule() {
     if (nativeModule) return nativeModule;
-    try {
-        const proxy = globalThis.__turboModuleProxy;
-        if (typeof proxy === "function") nativeModule = proxy("TTIManagerModule");
-    } catch (_) {}
-    try {
-        if (!nativeModule && globalThis.nativeModuleProxy) nativeModule = globalThis.nativeModuleProxy.TTIManagerModule;
-    } catch (_) {}
+    // Registered as "NativeTTIManagerModule" (Discord 356); older builds used "TTIManagerModule".
+    for (const name of ["NativeTTIManagerModule", "TTIManagerModule"]) {
+        if (nativeModule) break;
+        try {
+            const proxy = globalThis.__turboModuleProxy;
+            if (typeof proxy === "function") nativeModule = proxy(name);
+        } catch (_) {}
+        try {
+            if (!nativeModule && globalThis.nativeModuleProxy) nativeModule = globalThis.nativeModuleProxy[name];
+        } catch (_) {}
+    }
     if (nativeModule && typeof nativeModule.logToDevice !== "function") nativeModule = null;
     return nativeModule;
 }
@@ -344,6 +348,18 @@ AC.start = () => {
         attach();
     });
     if ((NATIVE.failed || []).length) AC.log.warn("native patches failed: " + NATIVE.failed.join(", "));
+    // One status line in logcat (release Discord hides console.log, not console.error).
+    setTimeout(() => {
+        try {
+            const v = globalThis.__venusPatches, st = v && v.status;
+            console.error("AngelCord status: " + JSON.stringify({
+                bridge: !!findNativeModule(), turbo: typeof globalThis.__turboModuleProxy, proxy: typeof globalThis.nativeModuleProxy,
+                paths: Object.keys(byPathMap).length, fileHook: hookedFileFinished, loaded: loaded.length,
+                venus: !!v, menu: st && st.menu, storage: st && st.storage, env: st && st.environmentReady,
+                venusSeen: AC._venusSeen ? AC._venusSeen() : null,
+            }));
+        } catch (e) { console.error("AngelCord status failed: " + e); }
+    }, 15000);
     AC.log.info("AngelCord running, " + features.length + " features");
 };
 

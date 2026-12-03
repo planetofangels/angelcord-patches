@@ -69,9 +69,11 @@ BRIDGE = r'''
         if (!path && props && props.length) VPROPS.push([+vid, props]);
     }
     const vSeen = {};          // venusId -> module (activated or matched)
+    let vPropsPath = false;    // the module being matched has a source path: only explicit checks apply
     function V356(vid) { const e = VMAP[vid]; return e && e[0] != null ? e[0] : -1; }
     // Path-less modules whose old export list changed: explicit checks (\`in\` never runs getters).
     const VCUSTOM = {
+        120: () => false,
         17: e => "DeviceEventEmitter" in e && "AppRegistry" in e && "NativeModules" in e,
         19: e => typeof e.createElement === "function" && typeof e.useState === "function" && typeof e.useEffect === "function",
         584: e => { const d = e.default; return !!d && typeof d === "object" && typeof d.dispatch === "function" &&
@@ -86,6 +88,7 @@ BRIDGE = r'''
             if (vSeen[vid]) continue;
             try { if (VCUSTOM[vid](exports)) return +vid; } catch (_) {}
         }
+        if (vPropsPath) return null;
         for (let i = 0; i < VPROPS.length; i++) {
             if (VCUSTOM[VPROPS[i][0]]) continue;
             const [vid, props] = VPROPS[i];
@@ -105,6 +108,8 @@ BRIDGE = r'''
         if (owner === undefined) return value;   // not loaded yet: ask again later
         return (vMoved[key] = owner[key]);
     }
+    AC_._venusSeen = () => ({count: Object.keys(vSeen).length, env: environmentReady, deferred: deferred.size,
+        has120: !!vSeen[120], has584: !!vSeen[584], has15602: !!vSeen[15602], has11084: !!vSeen[11084]});
     // Venus's require: the module a Venus ID meant, or null when it can't be identified safely.
     function venusRequire(vid) {
         if (vSeen[vid]) return vSeen[vid].exports;
@@ -139,8 +144,15 @@ BRIDGE = r'''
     };
     AC_.moduleHooks.after = function (id, module, path) {
         if (!module || !module.exports) return;
+        // Discord's own modules (they have a source path) only load once React Native is set up:
+        // the first one is the environment-ready signal (the old ID 120 check matched RN's flag list).
+        if (path && !environmentReady) {
+            environmentReady = true;
+            for (const [pendingId, pending] of deferred) activateModule(pendingId, pending);
+            deferred.clear();
+        }
         let vid = path ? VBY_PATH[path] : undefined;
-        if (vid === undefined && !path) { const p = vPropsMatch(module.exports); if (p != null) vid = p; }
+        if (vid === undefined) { vPropsPath = !!path; const p = vPropsMatch(module.exports); if (p != null) vid = p; }
         if (vid === undefined || vSeen[vid]) return;
         vSeen[vid] = module;
         if (targetModules[vid] !== 1) return;
